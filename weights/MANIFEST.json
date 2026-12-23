@@ -1,0 +1,69 @@
+{
+  "_about": "Weights of the SpotCap release. Binaries are not stored in git: they are hosted on the Hugging Face Hub (see README, 'Download') and expected under weights/<dir>/ with the file names below.",
+  "pt_4c": {
+    "stage": "1, end-to-end pre-training (scripts/train/pretrain_e2e.py), frame encoder trainable",
+    "source_run": "runs/pretrain_qa100_pool2560_extra4, checkpoint best",
+    "architecture": "DINOv2 ViT-S/14 + 4 refine blocks + attention pooling (2560-d) ; adapter --proj mlp ; Qwen/Qwen3-4B-Base + LoRA r256 alpha512",
+    "role": "encoder.pt is THE frame encoder of the release (feature extraction, segmentation, stage 2). adapter_model.safetensors + custom_heads.pt are the stage-1 LoRA / heads: the initialisation of stage 2 (--init_from).",
+    "files": {
+      "encoder.pt": {
+        "bytes": 177071326,
+        "md5": "6b29d89a76eb810748b14a03a2dff01d"
+      },
+      "adapter_model.safetensors": {
+        "bytes": 2113998360
+      },
+      "custom_heads.pt": {
+        "bytes": 52805530
+      },
+      "adapter_config.json": {
+        "bytes": 1153
+      }
+    }
+  },
+  "ft_pt_spot_longmem": {
+    "stage": "2, curriculum fine-tuning on cached features (scripts/train/train_curriculum_te_qa.py), --init_from pt_4c, --text_mode prompt_meta_memory_short_long --memory_turns 4",
+    "source_run": "runs/curriculum_gt_classic_longmem4_4c_ltfix, checkpoint LAST (epoch 2 of 3)",
+    "role": "the model of the paper (row V_t + R_t + S_t + L_t of the ablation table): spotting + commentary with 4 previous captions and cumulative match statistics in the prompt. Used by every evaluation script and by all three stages of full_inference.py.",
+    "trained_on": "GT_TE_train_corrected.json (the annotations described in the paper)",
+    "files": {
+      "adapter_model.safetensors": {
+        "bytes": 2113998360,
+        "md5": "bad408d017d3ffc7200da1d0eb928366"
+      },
+      "custom_heads.pt": {
+        "bytes": 52805530,
+        "md5": "145e3e6f820d4a109a8afce153f15adf"
+      },
+      "adapter_config.json": {
+        "bytes": 1153
+      }
+    },
+    "paper_scores": "GT_TE_test_corrected.json, sequential long-memory mode, beam 5, length_alpha 1.15: Edit (G_mid) 78.86, F1det 96.13, winner acc. 83.92 %, CIDEr 43.89, METEOR 32.05, ROUGE-L 28.71, BLEU-4 7.86"
+  },
+  "ocr_scoreboard": {
+    "what": "scoreboard (score bug) reader, stage 2 of full_inference.py, separate small models, not a SpotCap checkpoint",
+    "files": {
+      "adapter_model.safetensors": {
+        "bytes": 25723480,
+        "md5": "8c3e1a57bb5172ea6fbd0b4c7041c599",
+        "desc": "LoRA r16 (alpha 32, q/k/v/o_proj) on Qwen/Qwen3-VL-2B-Instruct, run 'crop2b_full'"
+      },
+      "adapter_config.json": {
+        "bytes": 1109
+      },
+      "spotter_best.pt": {
+        "bytes": 4140194,
+        "md5": "dc085390f91fd33aed87ac78ac24aae3",
+        "desc": "MobileNetV3-small score-bug bbox regressor"
+      },
+      "server_cnn.pt": {
+        "bytes": 44789368,
+        "md5": "f5295f42c63d86b69122a5b05c2d0074",
+        "desc": "ResNet-18 serving-row classifier (cross-check, per-clip reader only)"
+      }
+    },
+    "training": "28 632 train clips / 36 594 frames (149 matches, 4 Grand Slams 2019-2025), 2 epochs, lr 1e-4, bs 8, crop scale 1.5, random crop margins",
+    "metrics": "per-clip reader (scripts/ocr/read_scoreboard.py) on 4 671 test clips / 19 unseen matches: 98.05 % clips entirely correct (6 score fields + server)"
+  }
+}

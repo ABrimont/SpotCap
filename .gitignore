@@ -1,0 +1,26 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.log
+
+# Model weights are prepared locally under weights/<variant>/ but NOT committed into git
+# history yet: hosting (Git LFS vs Hugging Face Hub vs Zenodo) has not been decided. Keeping
+# multi-GB binaries out of git now avoids a painful history rewrite later if LFS is chosen.
+# The manifest (provenance, flags, canonical metrics) IS tracked.
+weights/*/*.safetensors
+weights/*/*.pt
+weights/*/*.bin
+
+feat_cache_*/
+runs/
+outputs/
+out/
+
+# Published elsewhere (Hugging Face) or not published at all, never committed here
+weights/_unpublished/
+data/_unpublished/
+docs/_unpublished/
+data/GT_TE_*.json
+feat_cache*/
+tools/visualizer/clips/
+tools/visualizer/data.json

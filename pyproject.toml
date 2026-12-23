@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spotcap"
+version = "0.1.0"
+description = "SpotCap: joint shot spotting and commentary generation for tennis rallies (Qwen3-4B + LoRA, DINOv2 ViT-S/14 + attention pooling)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = [
+    "torch>=2.5",
+    "transformers>=5.16",
+    "peft>=0.20",
+    "accelerate",
+    "safetensors",
+    "numpy",
+    "tqdm",
+    "decord",
+    "torchvision",
+    "pillow",
+    "nltk",
+    "rouge_score",
+    "pycocoevalcap",
+]
+
+[tool.setuptools]
+packages = ["spotcap"]

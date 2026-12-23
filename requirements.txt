@@ -1,0 +1,31 @@
+# Versions are the ones of the environment the experiments were run in
+# (Python 3.10.12, CUDA 12.4). Newer versions may work but were not tested.
+#
+# NOTE: bidir_attn.py builds the 4-D attention mask by hand because torch 2.5.1
+# lacks the vmap-based `or_mask_function` path of transformers>=5; the model must
+# be loaded with attn_implementation="eager" (see spotcap/bidir_attn.py).
+torch==2.5.1
+torchvision==0.20.1
+transformers==5.16.1
+peft==0.20.0
+accelerate==1.14.0
+safetensors==0.8.0
+huggingface_hub==1.29.0
+numpy==2.2.6
+tqdm==4.70.0
+decord==0.6.0            # mp4 decoding (pretrain_e2e, feature extraction)
+pillow==12.3.0
+
+# caption metrics (BLEU-4 / METEOR / ROUGE-L / CIDEr, same libs as TennisExpert): used by
+# scripts/eval/eval_long_mode.py (via spotcap/eval_tennis.py)
+nltk==3.10.3             # + nltk data: punkt, punkt_tab, wordnet, omw-1.4 (downloaded on first use)
+rouge_score==0.1.2
+pycocoevalcap==1.2
+
+# full pipeline (full_inference.py, scripts/segmentation, scripts/ocr): no extra Python package,
+# torchvision (above) provides the MobileNetV3 / ResNet-18 of the scoreboard reader, transformers
+# provides Qwen3-VL (Qwen/Qwen3-VL-2B-Instruct, downloaded on first use). `ffprobe` (ffmpeg) on PATH
+# is used to read the video frame rate when present (falls back to decord).
+
+# DINOv2 ViT-S/14 is fetched with torch.hub.load("facebookresearch/dinov2", ...) at first run
+# (needs network access once; it is cached in ~/.cache/torch/hub afterwards).
